@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TODO 앱</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f5f7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 420px;
+    height: 800px;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    padding: 28px;
+  }
+
+  h1.logo {
+    margin: 0 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 10px 22px;
+    border-radius: 16px;
+    background: #F1EDFB;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+  }
+
+  .logo-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+    flex-shrink: 0;
+    animation: logo-wiggle 3s ease-in-out infinite;
+  }
+
+  .logo-icon span {
+    font-size: 16px;
+    color: #fff;
+  }
+
+  .logo-text {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+    color: #7c3aed;
+  }
+
+  @keyframes logo-wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-12deg); }
+  }
+
+  #date-display {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #7c3aed;
+    letter-spacing: 0.3px;
+    margin-bottom: 8px;
+  }
+
+  #clock {
+    text-align: center;
+    font-size: 80px;
+    font-weight: 700;
+    color: #6366f1;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    font-variant-numeric: tabular-nums;
+    background: #DFE8F5;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+
+  .calendar {
+    margin-bottom: 16px;
+  }
+
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7c3aed;
+    margin-bottom: 8px;
+  }
+
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: #7c3aed;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.15s;
+  }
+
+  .calendar-nav:hover {
+    background: #F1EDFB;
+  }
+
+  .calendar-weekdays,
+  .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .calendar-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    color: #999;
+    padding-bottom: 4px;
+  }
+
+  .day-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin: 0 auto;
+    font-size: 12px;
+    color: #333;
+    border-radius: 50%;
+  }
+
+  .day-cell.empty {
+    visibility: hidden;
+  }
+
+  .day-cell.today {
+    background: #7c3aed;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  #todo-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #todo-input:focus {
+    border-color: #6366f1;
+  }
+
+  #add-btn {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #6366f1;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #add-btn:hover {
+    background: #4f46e5;
+  }
+
+  .tab-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tab-panel[hidden] {
+    display: none;
+  }
+
+  .tab-panel-centered {
+    align-items: center;
+    justify-content: center;
+  }
+
+  #todo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  #todo-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #eee;
+  }
+
+  #todo-list li:last-child {
+    border-bottom: none;
+  }
+
+  #todo-list li .todo-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+  }
+
+  #todo-list li .todo-text {
+    font-size: 15px;
+    color: #333;
+    word-break: break-all;
+  }
+
+  #todo-list li .todo-meta {
+    font-size: 11px;
+    color: #aaa;
+    margin-top: 2px;
+  }
+
+  #todo-list li.completed .todo-text {
+    text-decoration: line-through;
+    color: #aaa;
+  }
+
+  #todo-list li .todo-char {
+    display: inline-block;
+    font-size: 16px;
+    transform: scale(0) rotate(-15deg);
+    opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s;
+  }
+
+  #todo-list li.completed .todo-char {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  #todo-list li input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #6366f1;
+  }
+
+  #todo-list li .delete-btn {
+    border: none;
+    background: transparent;
+    color: #ccc;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 4px;
+    transition: color 0.15s;
+  }
+
+  #todo-list li .delete-btn:hover {
+    color: #ef4444;
+  }
+
+  #empty-message {
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+    padding: 24px 0;
+  }
+
+  #empty-message.hidden {
+    display: none;
+  }
+
+  .bottom-nav {
+    display: flex;
+    margin: auto -28px -28px;
+    border-top: 1px solid #eee;
+    padding: 4px 0 2px;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 0 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: #9ca3af;
+    font-size: 12px;
+    font-family: inherit;
+  }
+
+  .nav-item .nav-icon {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+  }
+
+  .nav-item .nav-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .nav-item.active {
+    color: #7c3aed;
+  }
+
+  .stats-mascot {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #F1EDFB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+
+  .stats-grid {
+    display: flex;
+    gap: 12px;
+  }
+
+  .stat-box {
+    text-align: center;
+    padding: 18px 20px;
+    min-width: 84px;
+    background: #F1EDFB;
+    border-radius: 12px;
+  }
+
+  .stat-value {
+    display: block;
+    font-size: 28px;
+    font-weight: 800;
+    color: #7c3aed;
+  }
+
+  .stat-label {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #777;
+  }
+
+  .profile-box {
+    text-align: center;
+  }
+
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: #F1EDFB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+
+  .profile-name {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #222;
+  }
+
+  .profile-sub {
+    margin: 0;
+    font-size: 13px;
+    color: #999;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <h1 class="logo"><span class="logo-icon"><span>⭐</span></span><span class="logo-text">TODO</span></h1>
+
+    <div id="tab-home" class="tab-panel">
+      <div id="date-display"></div>
+      <div id="clock">00:00:00</div>
+
+      <div class="calendar">
+        <div class="calendar-header">
+          <button class="calendar-nav" id="cal-prev" aria-label="이전 달">&lsaquo;</button>
+          <span id="calendar-month"></span>
+          <button class="calendar-nav" id="cal-next" aria-label="다음 달">&rsaquo;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div class="calendar-days" id="calendar-days"></div>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="todo-input" placeholder="할 일을 입력하세요" maxlength="200">
+        <button id="add-btn" title="추가" aria-label="추가">+</button>
+      </div>
+      <ul id="todo-list"></ul>
+      <p id="empty-message">할 일이 없습니다</p>
+    </div>
+
+    <div id="tab-stats" class="tab-panel tab-panel-centered" hidden>
+      <div class="stats-mascot">🐰</div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">전체</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-done">0</span>
+          <span class="stat-label">완료</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-value" id="stat-remaining">0</span>
+          <span class="stat-label">남음</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-profile" class="tab-panel tab-panel-centered" hidden>
+      <div class="profile-box">
+        <div class="profile-avatar">🙂</div>
+        <p class="profile-name">게스트</p>
+        <p class="profile-sub">TODO 앱을 이용해주셔서 감사합니다</p>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /></svg></span>
+        <span>홈</span>
+      </button>
+      <button class="nav-item" data-tab="stats">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="20" x2="5" y2="12" /><line x1="12" y1="20" x2="12" y2="7" /><line x1="19" y1="20" x2="19" y2="15" /></svg></span>
+        <span>통계</span>
+      </button>
+      <button class="nav-item" data-tab="profile">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 20c0-4 4-6 8-6s8 2 8 6" /></svg></span>
+        <span>내정보</span>
+      </button>
+    </nav>
+  </div>
+
+<script>
+  // Apps Script 웹 앱 배포 후 발급되는 URL을 여기에 붙여넣으면 구글 시트와 동기화된다.
+  // 비워두면 기존처럼 새로고침 시 사라지는 로컬 전용 모드로 동작한다.
+  // 배포 방법: apps-script/README.md 참고
+  const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbyzskZjBiXearrYLxUywu-O4X8m1EIkiR4S3lXkWXVVcr1oNoSXN9WTYZwxdParsit9/exec';
+
+  async function apiPost(action, data) {
+    const res = await fetch(SHEET_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, ...data }),
+    });
+    return res.json();
+  }
+
+  async function apiList() {
+    const res = await fetch(`${SHEET_API_URL}?action=list`);
+    return res.json();
+  }
+
+  const clockEl = document.getElementById('clock');
+  const dateEl = document.getElementById('date-display');
+  const weekdays = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+  function updateClock() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    clockEl.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    dateEl.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${weekdays[now.getDay()]}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  const today = new Date();
+  let calYear = today.getFullYear();
+  let calMonth = today.getMonth();
+
+  function renderCalendar() {
+    document.getElementById('calendar-month').textContent = `${calYear}년 ${calMonth + 1}월`;
+
+    const daysContainer = document.getElementById('calendar-days');
+    daysContainer.innerHTML = '';
+
+    const isCurrentMonth = calYear === today.getFullYear() && calMonth === today.getMonth();
+    const firstDayIndex = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDayIndex; i++) {
+      const empty = document.createElement('span');
+      empty.className = 'day-cell empty';
+      daysContainer.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cell = document.createElement('span');
+      cell.className = 'day-cell' + (isCurrentMonth && d === today.getDate() ? ' today' : '');
+      cell.textContent = d;
+      daysContainer.appendChild(cell);
+    }
+  }
+
+  document.getElementById('cal-prev').addEventListener('click', () => {
+    calMonth--;
+    if (calMonth < 0) {
+      calMonth = 11;
+      calYear--;
+    }
+    renderCalendar();
+  });
+
+  document.getElementById('cal-next').addEventListener('click', () => {
+    calMonth++;
+    if (calMonth > 11) {
+      calMonth = 0;
+      calYear++;
+    }
+    renderCalendar();
+  });
+
+  renderCalendar();
+
+  const input = document.getElementById('todo-input');
+  const addBtn = document.getElementById('add-btn');
+  const list = document.getElementById('todo-list');
+  const emptyMessage = document.getElementById('empty-message');
+
+  function updateEmptyMessage() {
+    emptyMessage.classList.toggle('hidden', list.children.length > 0);
+  }
+
+  function formatDateTime(date) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getMonth() + 1}월 ${date.getDate()}일 ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function renderTodoItem(todo) {
+    const li = document.createElement('li');
+    li.dataset.id = todo.id;
+    li.classList.toggle('completed', !!todo.completed);
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = !!todo.completed;
+
+    const contentWrap = document.createElement('div');
+    contentWrap.className = 'todo-content';
+
+    const span = document.createElement('span');
+    span.className = 'todo-text';
+    span.textContent = todo.text;
+
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'todo-meta';
+
+    function renderMeta() {
+      const createdText = formatDateTime(new Date(todo.createdAt));
+      metaSpan.textContent = todo.completed
+        ? `입력 ${createdText} · 완료 ${formatDateTime(new Date(todo.completedAt))}`
+        : `입력 ${createdText}`;
+    }
+    renderMeta();
+
+    contentWrap.appendChild(span);
+    contentWrap.appendChild(metaSpan);
+
+    function applyCompletedState(checked) {
+      todo.completed = checked;
+      todo.completedAt = checked ? new Date().toISOString() : null;
+      li.classList.toggle('completed', checked);
+      renderMeta();
+      if (SHEET_API_URL) {
+        apiPost('update', { id: todo.id, completed: checked }).catch((err) => console.error(err));
+      }
+    }
+
+    checkbox.addEventListener('change', () => applyCompletedState(checkbox.checked));
+    contentWrap.addEventListener('click', () => {
+      checkbox.checked = !checkbox.checked;
+      applyCompletedState(checkbox.checked);
+    });
+
+    const charSpan = document.createElement('span');
+    charSpan.className = 'todo-char';
+    charSpan.textContent = '🐰';
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.textContent = '×';
+    deleteBtn.addEventListener('click', () => {
+      li.remove();
+      updateEmptyMessage();
+      if (SHEET_API_URL) {
+        apiPost('delete', { id: todo.id }).catch((err) => console.error(err));
+      }
+    });
+
+    li.appendChild(checkbox);
+    li.appendChild(contentWrap);
+    li.appendChild(charSpan);
+    li.appendChild(deleteBtn);
+    list.appendChild(li);
+  }
+
+  async function addTodo() {
+    const text = input.value.trim();
+    if (!text) {
+      input.value = '';
+      return;
+    }
+
+    input.value = '';
+    input.focus();
+
+    if (SHEET_API_URL) {
+      try {
+        const res = await apiPost('create', { text });
+        if (res.ok) {
+          renderTodoItem(res.todo);
+          updateEmptyMessage();
+        }
+      } catch (err) {
+        console.error('Failed to save todo to Google Sheet', err);
+      }
+      return;
+    }
+
+    renderTodoItem({
+      id: `local-${Date.now()}`,
+      text,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
+      completed: false,
+    });
+    updateEmptyMessage();
+  }
+
+  async function loadTodos() {
+    if (!SHEET_API_URL) return;
+    try {
+      const res = await apiList();
+      if (res.ok) {
+        res.todos.forEach(renderTodoItem);
+        updateEmptyMessage();
+      }
+    } catch (err) {
+      console.error('Failed to load todos from Google Sheet', err);
+    }
+  }
+
+  addBtn.addEventListener('click', addTodo);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      addTodo();
+    }
+  });
+
+  updateEmptyMessage();
+  loadTodos();
+
+  const navItems = document.querySelectorAll('.nav-item');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+
+  function updateStats() {
+    const total = list.children.length;
+    const done = list.querySelectorAll('li.completed').length;
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-done').textContent = done;
+    document.getElementById('stat-remaining').textContent = total - done;
+  }
+
+  function showTab(tab) {
+    tabPanels.forEach((panel) => {
+      panel.hidden = panel.id !== `tab-${tab}`;
+    });
+    if (tab === 'stats') {
+      updateStats();
+    }
+  }
+
+  navItems.forEach((item) => {
+    item.addEventListener('click', () => {
+      navItems.forEach((el) => el.classList.remove('active'));
+      item.classList.add('active');
+      showTab(item.dataset.tab);
+    });
+  });
+</script>
+</body>
+</html>
